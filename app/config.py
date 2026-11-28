@@ -12,6 +12,14 @@ def get_bool(name: str, default: bool = False) -> bool:
 
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
+def get_required_env(name: str):
+    value = os.getenv(name)
+
+    if not value:
+        raise RuntimeError(f"Missing required enviromental variable: {name}")
+
+    return value
+
 develop = get_bool("DEVELOP")
 
 hackatime_token = os.getenv("HACKATIME_TOKEN", "")
@@ -32,9 +40,10 @@ uptimerobot_api_key = os.getenv("UPTIMEROBOT_API_KEY", "")
 
 github_user = os.getenv("GITHUB_USER", "")
 
-proxmox_url = os.getenv("PROXMOX_URL", "")
-proxmox_token_id = os.getenv("PROXMOX_TOKEN_ID", "")
-promox_secret = os.getenv("PROXMOX_SECRET", "")
+proxmox_url = get_required_env("PROXMOX_URL")
+proxmox_token_id = get_required_env("PROXMOX_TOKEN_ID")
+proxmox_secret = get_required_env("PROXMOX_SECRET")
+proxmox_ca = get_required_env("PROXMOX_CA")
 
 if not hackatime_token:
     raise RuntimeError("Hackatime Token Missing")
