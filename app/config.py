@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv, find_dotenv
+from pathlib import Path
 
 load_dotenv(find_dotenv(usecwd=True), override=False)
 
@@ -38,3 +39,5 @@ promox_secret = os.getenv("PROXMOX_SECRET", "")
 
 if not hackatime_token:
     raise RuntimeError("Hackatime Token Missing")
+
+proxmox_ca = str(Path(__file__).resolve().parent / "proxmox_ca.pem")

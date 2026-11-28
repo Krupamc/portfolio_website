@@ -6,3 +6,4 @@ app/__pycache__/main.cpython-313.pyc
 .venv/
 .env
 app/google-calendar.json
+app/proxmox_ca.pem
