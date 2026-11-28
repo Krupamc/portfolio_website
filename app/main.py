@@ -4,6 +4,9 @@ import config as cfg
 if cfg.develop == True:
     load_dotenv(find_dotenv(), override=False)
 
+# load_dotenv(find_dotenv(), override=False)
+# import config as cfg
+
 from pathlib import Path
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, Response, PlainTextResponse, JSONResponse
@@ -486,17 +489,26 @@ def get_latest_github_event():
     _github_cache["expires"] = monotonic() + 300
     return items
 
-# Proxmox Rest API\
-def get_proxmox_stats():
-    if monotonic() < _proxmox_cache["expires"]:
-        return _proxmox_cache["stats"]
-    try:
-        response = requests.get(f"{cfg.proxmox_url}/cluster/resources", headers={"Accept": "application/json", "Authorization": f"PVEAPIToken={cfg.proxmox_token_id}={cfg.proxmox_secret}"}, timeout=10)
-        response.raise_for_status()
-        stats = response.json()
-    except (requests.RequestException, ValueError):
-        return _proxmox_cache["stats"]
+    # Proxmox Rest API\
+    @app.get("/api/proxmox/latest")
+    def get_proxmox_stats():
+        if monotonic() < _proxmox_cache["expires"]:
+            return _proxmox_cache["stats"]
 
+        _proxmox_cache["expires"] = monotonic() + 60
+        
+        try:
+            print(f"url: {cfg.proxmox_url}")
+            response = requests.get(f"{cfg.proxmox_url.rstrip('/')}/cluster/resources", headers={"Accept": "application/json", "Authorization": f"PVEAPIToken={cfg.proxmox_token_id}={cfg.proxmox_secret.strip()}"}, verify=cfg.proxmox_ca or True, timeout=5,)
+            response.raise_for_status()
+            resources = response.json()["data"]
+        except (requests.RequestException, ValueError) as e:
+            print(e)
+            return _proxmox_cache["stats"]
+
+        _proxmox_cache["stats"] = stats
+        #_proxmox_cache["expires"] = monotonic() + 120
+        return stats
     
 
 # def calc_stats(request: Request):
