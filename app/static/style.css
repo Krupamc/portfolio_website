@@ -610,6 +610,9 @@ button.nav_item {
     height: auto;
     justify-content: center;
     align-items: center;
+    border-radius: 20px;
+    border: 3px solid var(--accent-color);
+    background-color: var(--box-color);
 }
 
 .heatmap {
@@ -618,6 +621,7 @@ button.nav_item {
     background-color: var(--box-color);
     border-radius: 16px;
     justify-content: center;
+    border: 3px solid var(--accent-color);
 }
 
 /* Error page */
@@ -715,6 +719,7 @@ button.nav_item {
     margin: 24px 0;
     background-color: var(--box-color);
     border-radius: 16px;
+    border: 3px solid var(--accent-color)
 }
 
 .availability_widget h2 {
@@ -737,7 +742,8 @@ button.nav_item {
     background-color: var(--box-color);
     border-radius: 16px;
     color: var(--primary-color);
-    font-size: 26px
+    font-size: 26px;
+    border: 3px solid var(--accent-color) 
 }
 .homelab_status p {
     padding-left: 10px;
