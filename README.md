@@ -17,6 +17,7 @@ This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS
 - Homelab Service: Shows if my services are mostly (green), semi (yellow), or not (red), up
   - If none are up (including that website), you will be forwarded to a static Github page (intentionally) that explains how the site is down and how to reach me.
 <img width="1707" height="772" alt="image" src="https://github.com/user-attachments/assets/28af154f-99fa-4f10-8177-0a838de9e312" />
+
 - My resume
 - Coding Widgets
   - Daily: Shows the time coded today out of my goal (currently four hours) with a progress bar that fills up.
