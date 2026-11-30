@@ -16,6 +16,7 @@ This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS
 - Schedule Widget that checks my Google calendar if I am busy or not. Very cool!!!
 - Homelab Service: Shows if my services are mostly (green), semi (yellow), or not (red), up
   - If none are up (including that website), you will be forwarded to a static Github page (intentionally) that explains how the site is down and how to reach me.
+<img width="1707" height="772" alt="image" src="https://github.com/user-attachments/assets/28af154f-99fa-4f10-8177-0a838de9e312" />
 - My resume
 - Coding Widgets
   - Daily: Shows the time coded today out of my goal (currently four hours) with a progress bar that fills up.
@@ -27,7 +28,9 @@ This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS
 
 
 <img width="1116" height="800" alt="image" src="https://github.com/user-attachments/assets/667c976b-43ef-4009-8efc-9cc2074252a4" />
-<img width="1085" height="1017" alt="image" src="https://github.com/user-attachments/assets/e5d3afca-08aa-446a-bcf1-9cf2faefda59" />
+<img width="1282" height="858" alt="image" src="https://github.com/user-attachments/assets/0dd0d6cd-6601-4799-a0d2-407320dee8a1" />
+<img width="1307" height="642" alt="image" src="https://github.com/user-attachments/assets/6f6a926b-3bff-4761-b68b-bdabb31f78fd" />
+
 
 ### MATES (My School):
 #### MATES? 
@@ -62,6 +65,8 @@ This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS
 - Dropdown with my server specs.
 - List of all the services I host (links where applicable)
 - Widget with the utilization of different components on my proxmox server. Includes CPU, RAM, Disk, etc.
+<img width="1302" height="888" alt="image" src="https://github.com/user-attachments/assets/966882fd-e0e3-4d33-936a-9f38f1040dd9" />
+
 
 #### My specs and what I use:
 - Page of my hardware and software.
