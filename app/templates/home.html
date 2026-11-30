@@ -205,6 +205,65 @@
 
             <div class="break_line_small"></div>
 
+            <!-- Calendar -->
+            <h1 class="subtitle">Let me check if I am busy...</h1>
+            <div class="availability_widget">
+                <h2>Today's Schedule</h2>
+                <p id="calendar-status" role="status">Checking my calendar...</p>
+            </div>
+            <script>
+            (async () => {
+                const status = document.getElementById("calendar-status");
+
+                try {
+                    const response = await fetch ("/api/calendar-status", {cache: "no-store"});
+                    if (!response.ok) {
+                        throw new Error("Calendar unavailable");
+                    }
+
+                    const data = await response.json();
+
+                    if (data.has_plans === true) {
+                        status.textContent = "I have something scheduled today.";
+                    } else if (data.has_plans === false) {
+                        status.textContent = "No busy events on my calendar today.";
+                    } else {
+                        throw new Error("Unknown calendar status");
+                    }
+
+                } catch {
+                    status.textContent = "My calendar status is currently unavailable."
+                }
+            })();
+            </script>
+
+            <div class="break_line_small"></div>
+
+            <!-- Homelab status -->
+            <h2 class="subtitle">Homelab Service Uptime:</h2>
+            <div class="homelab_status">
+                {% if uptime is none or uptime.percent_down is none %}
+                    <div class="status_circle"></div>
+                    <p>Cannot scan for services.</p>
+                {% elif uptime.percent_down == 0 and uptime.looks_down == 0 %}
+                    <div class="status_circle up"></div>
+                    <p>All services are up!</p>
+                {% elif uptime.percent_down <= 50 %}
+                    <div class="status_circle half"></div>
+                    <p>Some services are down or having trouble.</p>
+                {% else %}
+                    <div class="status_circle down"></div>
+                    <p>Most services are down...</p>
+                {% endif %}
+            </div>
+
+            <!-- Resume -->
+            <div class="break_line_small"></div>
+            <p class="subtitle">High School Resumé</p>
+            <iframe src="{{ url_for('static', path='pdfs/resume.pdf' )}}" frameborder="0" width="100%" height="600px" class="pdf"></iframe>
+            <p></p>
+            <div class="break_line_small"></div>
+
             <!-- All Summaries -->
             <h1 class="subtitle">What I am Coding...</h1>
 
@@ -248,20 +307,22 @@
                 </div>
             {% endif %}
 
-            <div class="github_widget">
-                <h2>Latest Github Activity:</h2>
-                {% if github %}
-                    <ul>
+            <div class="center row">
+                <h2 class="subtitle">Latest Github Activity:</h2>
+                <div class="status_card github_card">
+                    {% if github %}
+                    <ul class="github_list">
                         {% for e in github %}
                             <li>
-                                <span>{{e.text}} <a href={{e.url}} target="_blank" rel="noopener">{{ e.repo }}</a></span>
+                                <span>{{e.text}} <a href={{e.url}} target="_blank" rel="noopener">{{ e.repo.split('/')[-1] }}</a>{% if e.count and e.count > 1 %}<span class="github_count">×{{ e.count }}</span>{% endif %}
                                 <small>{{ e.ago }}</small>
                             </li>
                         {% endfor %}
                     </ul>
-                {% else %}
-                    <p>Activity unavailable right now.</p>
-                {% endif %}
+                    {% else %}
+                    <div class="paragraph"><p>GitHub activity not available.</p></div>
+                    {% endif %}
+                </div>
             </div>
 
             <!-- Breakdown -->
@@ -280,66 +341,7 @@
                 </a>
             </div>    
             <p></p>
-            <div class="break_line_small"></div>
 
-            <!-- Calendar -->
-            <h1 class="subtitle">Let me check if I am busy...</h1>
-            <div class="availability_widget">
-                <h2>Today's Schedule</h2>
-                <p id="calendar-status" role="status">Checking my calendar...</p>
-            </div>
-
-            <div class="break_line_small"></div>
-
-            <!-- Homelab status -->
-            <h2 class="subtitle">Homelab Service Uptime:</h2>
-            <div class="homelab_status">
-                {% if uptime is none or uptime.percent_down is none %}
-                    <div class="status_circle"></div>
-                    <p>Cannot scan for services.</p>
-                {% elif uptime.percent_down == 0 and uptime.looks_down == 0 %}
-                    <div class="status_circle up"></div>
-                    <p>All services are up!</p>
-                {% elif uptime.percent_down <= 50 %}
-                    <div class="status_circle half"></div>
-                    <p>Some services are down or having trouble.</p>
-                {% else %}
-                    <div class="status_circle down"></div>
-                    <p>Most services are down...</p>
-                {% endif %}
-                </div>
-
-            <script>
-            (async () => {
-                const status = document.getElementById("calendar-status");
-
-                try {
-                    const response = await fetch ("/api/calendar-status", {cache: "no-store"});
-                    if (!response.ok) {
-                        throw new Error("Calendar unavailable");
-                    }
-
-                    const data = await response.json();
-
-                    if (data.has_plans === true) {
-                        status.textContent = "I have something scheduled today.";
-                    } else if (data.has_plans === false) {
-                        status.textContent = "No busy events on my calendar today.";
-                    } else {
-                        throw new Error("Unknown calendar status");
-                    }
-
-                } catch {
-                    status.textContent = "My calendar status is currently unavailable."
-                }
-            })();
-            </script>
-
-
-            <!-- Resume -->
-            <div class="break_line_small"></div>
-            <p class="subtitle">High School Resumé</p>
-            <iframe src="{{ url_for('static', path='pdfs/resume.pdf' )}}" frameborder="0" width="100%" height="600px" class="pdf"></iframe>
         
         
         

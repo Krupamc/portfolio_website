@@ -1,3 +1,2 @@
 - random facts  
 - what Im listening to
-- Homelab monitor: CPU, RAM, temperature, uptime\

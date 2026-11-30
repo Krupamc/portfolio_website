@@ -868,32 +868,40 @@ button.nav_item {
 }
 
 /* Github widget */
-.github_widget {
-    padding: 20px;
-    margin: 24px 0;
-    background-color: var(--box-color);
-    border-radius: 16px;
+.center_row {
+    display: flex;
+    justify-content: center;
 }
 
-.github_widget h2 {
-    margin: 0 0 12px;
-    font-size: 22px; 
-    color: var(--primary-color)
+.github_card {
+    width: 100%;
+    max-width: 720px;
+    box-sizing: border-box;
+    align-items: stretch;
 }
-.github_widget ul {
+
+.github_card .status_subtitle {
+    text-align: center;
+}
+
+.github_list {
     list-style: none;
     margin: 0;
     padding: 0;
+    width: 100%;
 }
-.github_widget li {
+
+.github_list li {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    padding: 6px 0;
+    align-items: baseline;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px dashed var(--accent-color);
+    font-size: 18px;
     color: var(--text-color);
 }
 
-.github_widget small {
-    opacity: 0.7;
-    white-space: nowrap;
+.github_list li:first-child {
+    border-top
 }
