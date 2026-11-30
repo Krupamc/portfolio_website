@@ -44,7 +44,6 @@ github_user = os.getenv("GITHUB_USER", "")
 proxmox_url = get_required_env("PROXMOX_URL")
 proxmox_token_id = get_required_env("PROXMOX_TOKEN_ID")
 proxmox_secret = get_required_env("PROXMOX_SECRET")
-proxmox_ca = get_required_env("PROXMOX_CA")
 
 if not hackatime_token:
     raise RuntimeError("Hackatime Token Missing")
