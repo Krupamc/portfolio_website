@@ -903,5 +903,38 @@ button.nav_item {
 }
 
 .github_list li:first-child {
-    border-top
+    border-top: 0;
+}
+
+.github_list a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.github_list a:hover {
+    text-decoration: underline;
+}
+
+.github_count {
+    margin-left: 6px;
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+
+.github_time {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background-color: var(--off-white);
+    color: var(--text-color);
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .github_list li {
+        flex-direction: column;
+        gap: 4px;
+    }
 }

@@ -7,19 +7,25 @@ A little portfolio website built to showcase projects I have created, what I hav
 <img width="1877" height="1210" alt="image" src="https://github.com/user-attachments/assets/9c568f1f-8268-4591-bf35-bc6042ca773d" />
 
 ## What is it?
-This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS, JS, and Jinja2 Templates. It is hosted using docker (instructions below). 
+This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS, JS, and Jinja2 Templates. It is hosted using Docker (instructions below). 
 
 ## Pages:
 ### Home:
 - Immich Server Carousel (updates every days!)
 - About Me section with a description
+- Schedule Widget that checks my Google calendar if I am busy or not. Very cool!!!
+- Homelab Service: Shows if my services are mostly (green), semi (yellow), or not (red), up
+  - If none are up (including that website), you will be forwarded to a static Github page (intentionally) that explains how the site is down and how to reach me.
+- My resume
 - Coding Widgets
   - Daily: Shows the time coded today out of my goal (currently four hours) with a progress bar that fills up.
   - Weekly: Stats such as total, daiily average, and most used editor/language
   - All time: Total time, most coded language, and the current coding streak.
+  - Latest Github Activity: shows my latest github activities (pushes, pulls, forks, etc) and a link to them.
   - Hackatime Widget: Shows a graph of my coding time by languages.
-- Schedule Widget that checks my Google calendar if I am busy or not. Very cool!!!
-- My resume
+  - Heatmap Hackatime Widget
+
+
 <img width="1116" height="800" alt="image" src="https://github.com/user-attachments/assets/667c976b-43ef-4009-8efc-9cc2074252a4" />
 <img width="1085" height="1017" alt="image" src="https://github.com/user-attachments/assets/e5d3afca-08aa-446a-bcf1-9cf2faefda59" />
 
@@ -55,6 +61,7 @@ This is a small "mostly" static (for now) website built using FastAPI, HTML, CSS
 - What is a home lab?
 - Dropdown with my server specs.
 - List of all the services I host (links where applicable)
+- Widget with the utilization of different components on my proxmox server. Includes CPU, RAM, Disk, etc.
 
 #### My specs and what I use:
 - Page of my hardware and software.
@@ -133,6 +140,10 @@ Has several buttons that take you to:
   - Immich Url: Url of your Immich instance.
   - Immich Api Key: Create a API key for your account with album.read, asset.view, asset.read rights.
   - Immich Album ID: Create a album for your website and fill it with photos you like. In the url, copy the ID (After `/albums/`).
+  - Homelab: Uptimerobot API Key. Configure Uptimerobot for your services and make a API key.
+  - Github User: Your Username
+  - Proxmox Secret: Secret when creating a seperate user for API
+  - Token ID: username@proxmoxname!API
 ### Docker (linux)
 - Make sure docker is installed (this is not a docker guide. Check out their [https://docs.docker.com/engine/install/](docs)). - Open folder
   - Edit the .env file for what port you want the website run on. Edit the "FASTAPI_PORT" value (default is 8001)
