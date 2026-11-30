@@ -420,9 +420,14 @@ button.nav_item {
     border-radius: 12px 12px 0 0;
 }
 
+.list details > :not(summary) {
+    margin: 0 20px 12px; 
+}
+.list details[open] {
+    padding-bottom: 8px;
+}
 .list summary:hover {
     background-color: var(--surface-color);
-    transform: translateY(-3px)
 }
 .list summary:focus-visible {
     outline: 3px solid var(--text-base);
