@@ -124,7 +124,8 @@ def services(request: Request):
 
 @app.get("/homelab", response_class=HTMLResponse)
 def homelab(request: Request):
-    return templates.TemplateResponse(request, "homelab.html", {"request": request, "active_page": "homelab"})
+    uptime = get_uptime_status()
+    return templates.TemplateResponse(request, "homelab.html", {"request": request, "uptime": uptime, "proxmox": get_proxmox_stats(), "active_page": "homelab"})
 
 @app.get("/specs", response_class=HTMLResponse)
 def specs(request: Request):
@@ -489,7 +490,37 @@ def get_latest_github_event():
     _github_cache["expires"] = monotonic() + 300
     return items
 
-# Proxmox Rest API\
+# -- Proxmox Rest API --
+
+# Calc. Uptime
+def format_uptime(secs):
+    d, rem = divmod(int(secs), 86400)
+    h, rem = divmod(rem, 3600)
+    m = rem // 60
+    return f"{d}d {h}h" if d else (f"{h}h {m}m" if h else f"{m}m") 
+
+# Get overall pve stats
+def summarize_proxmox(resources):
+    nodes = [r for r in resources if r.get("type") == "node"]
+    guests = [r for r in resources if r.get("type") in ("qemu", "lxc") and not r.get("template") ]
+    shared = [r for r in resources if r.get("type") == "storage" and r.get("shared") and r.get("status") == "available"]
+    
+    cores = sum(n.get("maxcpu", 0) for n in nodes)
+    mem_max = sum(n.get("maxmem", 0) for n in nodes)
+    disk_max = sum(n.get("maxdisk", 0) for n in nodes)
+    sh_max = sum(s.get("maxdisk", 0) for s in shared)
+
+    return {
+        "nodes_online": sum(1 for n in nodes if n.get("status") == "online"),
+        "guests_running": sum(1 for g in guests if g.get("status") == "running"),
+        "guests_total": len(guests),
+        "cpu_percent": round(sum(n.get("cpu", 0) * n.get("maxcpu", 0) for n in nodes) / cores * 100, 1) if cores else None,
+        "mem_percent": round(sum(n.get("mem", 0) for n in nodes) / mem_max * 100, 1) if mem_max else None,
+        "disk_percent": round(sum(n.get("disk", 0) for n in nodes) / disk_max * 100, 1) if disk_max else None,
+        "shared_percent": round(sum(s.get("disk", 0) for s in shared) / sh_max * 100, 1) if sh_max else None,
+        "pve_uptime": format_uptime(max((n.get("uptime", 0) for n in nodes), default=0)),
+    }
+
 @app.get("/api/proxmox/latest")
 def get_proxmox_stats():
     if monotonic() < _proxmox_cache["expires"]:
@@ -499,208 +530,16 @@ def get_proxmox_stats():
     
     try:
         print(f"url: {cfg.proxmox_url}")
-        response = requests.get(f"{cfg.proxmox_url.rstrip('/')}/api2/json/cluster/resources", headers={"Accept": "application/json", "Authorization": f"PVEAPIToken={cfg.proxmox_token_id}={cfg.proxmox_secret.strip()}"}, verify=cfg.proxmox_ca, timeout=5,) # turn verify on later: verify=cfg.proxmox_ca or True
+        response = requests.get(f"{cfg.proxmox_url.rstrip('/')}/api2/json/cluster/resources", headers={"Accept": "application/json", "Authorization": f"PVEAPIToken={cfg.proxmox_token_id}={cfg.proxmox_secret.strip()}"}, verify=cfg.proxmox_ca or True, timeout=5,) # turn verify on later: verify=cfg.proxmox_ca or True
         response.raise_for_status()
-        resources = response.json()["data"]
+        stats = summarize_proxmox(response.json()["data"])
     except (requests.RequestException, ValueError) as e:
         print(e)
         return _proxmox_cache["stats"]
 
-    _proxmox_cache["stats"] = resources
+    _proxmox_cache["stats"] = stats
     _proxmox_cache["expires"] = monotonic() + 120
-    return resources
-
-@app.get("/test")
-def test_stats():
-    resources = [
-  {
-    "status": "running",
-    "diskread": 745609728,
-    "tags": "community-script",
-    "node": "pve",
-    "uptime": 504700,
-    "name": "haos-17.0",
-    "maxmem": 4294967296,
-    "mem": 3128598528,
-    "vmid": 100,
-    "template": 0,
-    "maxcpu": 2,
-    "netout": 16440082298,
-    "type": "qemu",
-    "id": "qemu/100",
-    "maxdisk": 34359738368,
-    "memhost": 2726387712,
-    "cpu": 0.0147472658649777,
-    "netin": 51159212981,
-    "disk": 0,
-    "diskwrite": 4931796992
-  },
-  {
-    "node": "pve",
-    "status": "running",
-    "diskread": 2957567876272,
-    "name": "OMV",
-    "uptime": 504698,
-    "maxmem": 4294967296,
-    "mem": 3936763904,
-    "maxcpu": 2,
-    "vmid": 101,
-    "template": 0,
-    "netout": 2949970079341,
-    "id": "qemu/101",
-    "type": "qemu",
-    "netin": 58380463130,
-    "maxdisk": 34359738368,
-    "cpu": 0.00540733081715848,
-    "memhost": 4336422912,
-    "disk": 0,
-    "diskwrite": 117830656000
-  },
-  {
-    "status": "running",
-    "diskread": 15027609600,
-    "tags": "adblock;community-script",
-    "node": "pve",
-    "name": "pihole",
-    "uptime": 504651,
-    "maxmem": 536870912,
-    "mem": 31481856,
-    "vmid": 102,
-    "template": 0,
-    "maxcpu": 1,
-    "netout": 749711,
-    "type": "lxc",
-    "id": "lxc/102",
-    "maxdisk": 4143677440,
-    "memhost": 0,
-    "cpu": 0.00129390182673205,
-    "netin": 567483548,
-    "disk": 1082068992,
-    "diskwrite": 463568896
-  },
-  {
-    "id": "qemu/103",
-    "type": "qemu",
-    "netin": 21997499783,
-    "memhost": 829915136,
-    "cpu": 0.0127809637496473,
-    "maxdisk": 21474836480,
-    "disk": 0,
-    "diskwrite": 10734354432,
-    "node": "pve",
-    "diskread": 1790273222,
-    "status": "running",
-    "mem": 1097695232,
-    "uptime": 504695,
-    "name": "Nginx",
-    "maxmem": 2147483648,
-    "maxcpu": 1,
-    "template": 0,
-    "vmid": 103,
-    "netout": 4095578274
-  },
-  {
-    "netout": 78269231185,
-    "maxcpu": 4,
-    "template": 0,
-    "vmid": 105,
-    "mem": 11753046016,
-    "maxmem": 12884901888,
-    "name": "portainer",
-    "uptime": 504691,
-    "node": "pve",
-    "diskread": 53198186182,
-    "status": "running",
-    "diskwrite": 15692255232,
-    "disk": 0,
-    "netin": 2954848270470,
-    "cpu": 0.0262992907925435,
-    "memhost": 12282679296,
-    "maxdisk": 68719476736,
-    "id": "qemu/105",
-    "type": "qemu"
-  },
-  {
-    "id": "qemu/106",
-    "type": "qemu",
-    "netin": 5466785500,
-    "maxdisk": 32212254720,
-    "memhost": 3404484608,
-    "cpu": 0.00933993504781919,
-    "disk": 0,
-    "diskwrite": 36272357888,
-    "node": "pve",
-    "status": "running",
-    "diskread": 8779835982,
-    "name": "websites",
-    "uptime": 504688,
-    "maxmem": 4194304000,
-    "mem": 3837956096,
-    "maxcpu": 4,
-    "vmid": 106,
-    "template": 0,
-    "netout": 2198810943
-  },
-  {
-    "cgroup-mode": 2,
-    "maxcpu": 8,
-    "status": "online",
-    "node": "pve",
-    "level": "",
-    "maxmem": 33427054592,
-    "uptime": 504801,
-    "mem": 25427976192,
-    "disk": 209159225344,
-    "type": "node",
-    "id": "node/pve",
-    "maxdisk": 241928577024,
-    "cpu": 0.036129280380487
-  },
-  {
-    "shared": 1,
-    "disk": 1034186391552,
-    "node": "pve",
-    "id": "storage/pve/OMV",
-    "storage": "OMV",
-    "status": "available",
-    "type": "storage",
-    "plugintype": "nfs",
-    "content": "backup,images,iso",
-    "maxdisk": 3936686702592
-  },
-  {
-    "status": "available",
-    "storage": "local",
-    "type": "storage",
-    "id": "storage/pve/local",
-    "node": "pve",
-    "content": "vztmpl,iso,import,backup,images,rootdir",
-    "maxdisk": 241928577024,
-    "plugintype": "dir",
-    "shared": 0,
-    "disk": 209159225344
-  },
-  {
-    "maxdisk": 1308603969536,
-    "content": "backup",
-    "plugintype": "cifs",
-    "type": "storage",
-    "status": "available",
-    "storage": "PC_HDD",
-    "node": "pve",
-    "id": "storage/pve/PC_HDD",
-    "disk": 675463507968,
-    "shared": 1
-  },
-  {
-    "type": "network",
-    "status": "ok",
-    "node": "pve",
-    "id": "network/pve/zone/localnetwork",
-    "network-type": "zone",
-    "network": "localnetwork"
-  }
-]
+    return stats
 
 
 # def calc_stats(request: Request):

@@ -12,6 +12,48 @@
                 <p>A "homelab" is a computer and networking enviroment to host your own software and services, tinker, and learning in your own home. Built with your hardware and controlled by you. It can be a Raspberry Pi to a giant server rack.</p>
             </div>
             <div class="break_line_small"></div>
+
+            <!-- Homelab status -->
+            <h2 class="subtitle">Homelab Service Uptime:</h2>
+            <div class="homelab_status">
+                {% if uptime is none or uptime.percent_down is none %}
+                    <div class="status_circle"></div>
+                    <p>Cannot scan for services.</p>
+                {% elif uptime.percent_down == 0 and uptime.looks_down == 0 %}
+                    <div class="status_circle up"></div>
+                    <p>All services are up!</p>
+                {% elif uptime.percent_down <= 50 %}
+                    <div class="status_circle half"></div>
+                    <p>Some services are down or having trouble.</p>
+                {% else %}
+                    <div class="status_circle down"></div>
+                    <p>Most services are down...</p>
+                {% endif %}
+            </div>
+            <p></p>
+            <div class="break_line_small"></div>
+            <p></p>
+
+            <!-- Proxmox Stats -->
+            <div style="display: flex; justify-content: center; align-items: center;">
+                <div class="status_card">
+                    <h1 class="status_subtitle">Homelab Monitoring:</h2>
+                    {% if proxmox %}
+                        <div class="paragraph">
+                        <p><b>VMs running (not including Docker):</b> {{ proxmox.guests_running }}/{{ proxmox.guests_total }} </p>
+                        <p><b>CPU:</b> {{ proxmox.cpu_percent }}%</p>
+                        <p><b>RAM:</b> {{ proxmox.mem_percent }}%</p>
+                        <p><b>Disk:</b> {{ proxmox.disk_percent }}%</p>
+                        <p><b>Uptime</b> {{ proxmox.pve_uptime }}</p>
+                    </div>
+                    {% else %}
+                    <div class="paragraph"><p>Proxmox Stats not Available</p></div>
+                    {% endif %}
+                </div>
+            </div>
+            <p></p>
+            <div class="break_line_small"></div>
+
             <p class="subtitle">My Stack:</p>
             <div class="side_by_side">
                 <div class="paragraph list">
